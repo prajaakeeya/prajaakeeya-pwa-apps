@@ -1,0 +1,33 @@
+# Built artifacts
+*.apk
+*.aab
+*.ap_
+*.dex
+*.class
+bin/
+gen/
+out/
+
+# Android Studio / IntelliJ
+.idea/
+*.iml
+*.iws
+.gradle/
+local.properties
+captures/
+.externalNativeBuild/
+.cxx/
+cmake-build-*/
+build/
+
+# Signing keys
+*.keystore
+*.jks
+signing-key-info.txt
+
+# Log files
+*.log
+
+# OS generated
+.DS_Store
+Thumbs.db
