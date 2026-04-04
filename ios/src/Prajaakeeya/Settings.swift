@@ -5,18 +5,18 @@ struct Cookie {
     var value: String
 }
 
-let gcmMessageIDKey = "00000000000" // update this with actual ID if using Firebase 
+let gcmMessageIDKey = "720647216537" // update this with actual ID if using Firebase 
 
 // URL for first launch
 let rootUrl = URL(string: "https://www.prajaakeeya.org")!
 
 // allowed origin is for what we are sticking to pwa domain
 // This should also appear in Info.plist
-let allowedOrigins: [String] = ["prajaakeeya.org", "api.prajaakeeya.org", "apisite.prajaakeeya.org", "appleid.apple.com", "accounts.google.com", "accounts.youtube.com"]
+let allowedOrigins: [String] = ["prajaakeeya.org", "api.prajaakeeya.org", "apisite.prajaakeeya.org", "appleid.apple.com", "accounts.google.com","accounts.google.in", "accounts.youtube.com","prajaakeeya-46169.firebasestorage.app","prajaakeeya-46169.firebasestorage.com", "prajaakeeya-46169.firebaseapp.com", "prajaakeeya-46169.web.app", "identitytoolkit.googleapis.com", "securetoken.googleapis.com"]
 
 // auth origins will open in modal and show toolbar for back into the main origin.
 // These should also appear in Info.plist
-let authOrigins: [String] = ["appleid.apple.com", "accounts.google.com", "accounts.youtube.com", "oauth2.googleapis.com"]
+let authOrigins: [String] = ["appleid.apple.com", "accounts.google.com", "accounts.google.in", "accounts.youtube.com", "oauth2.googleapis.com","prajaakeeya-46169.firebasestorage.app","prajaakeeya-46169.firebasestorage.com", "prajaakeeya-46169.firebaseapp.com", "prajaakeeya-46169.web.app", "identitytoolkit.googleapis.com", "securetoken.googleapis.com"]
 // allowedOrigins + authOrigins <= 10
 
 let platformCookie = Cookie(name: "app-platform", value: "iOS App Store")

@@ -227,6 +227,10 @@ class ViewController: UIViewController, WKNavigationDelegate, UIDocumentInteract
         }
     }
         
+    @objc func closePopup() {
+        dismiss(animated: true, completion: nil)
+    }
+
     deinit {
         Prajaakeeya.webView.removeObserver(self, forKeyPath: #keyPath(WKWebView.estimatedProgress))
     }

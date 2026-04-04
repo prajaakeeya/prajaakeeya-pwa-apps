@@ -108,6 +108,13 @@
 		<string>google.co.in</string>
 		<string>oauth2.googleapis.com</string>
 		<string>accounts.youtube.com</string>
+		<string>prajaakeeya-46169.firebasestorage.app</string>
+		<string>prajaakeeya-46169.firebasestorage.com</string>
+		<string>prajaakeeya-46169.firebaseapp.com</string>
+		<string>prajaakeeya-46169.web.app</string>
+		<string>identitytoolkit.googleapis.com</string>
+		<string>securetoken.googleapis.com</string>
+		<string>accounts.google.in</string>
 	</array>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>

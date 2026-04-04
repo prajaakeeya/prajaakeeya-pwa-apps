@@ -51,8 +51,8 @@ func createWebView(container: UIView, WKSMH: WKScriptMessageHandler, WKND: WKNav
     
     let deviceModel = UIDevice.current.model
     let osVersion = UIDevice.current.systemVersion
-    webView.configuration.applicationNameForUserAgent = "Safari/604.1"
-    webView.customUserAgent = "Mozilla/5.0 (\(deviceModel); CPU \(deviceModel) OS \(osVersion.replacingOccurrences(of: ".", with: "_")) like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/\(osVersion) Mobile/15E148 Safari/604.1"
+    webView.configuration.applicationNameForUserAgent = ""
+    webView.customUserAgent = "Mozilla/5.0 (iPhone; CPU iPhone OS 16_3 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/16.3 Mobile/15E148 Safari/604.1"
 
     webView.addObserver(NSO, forKeyPath: #keyPath(WKWebView.estimatedProgress), options: NSKeyValueObservingOptions.new, context: nil)
     
@@ -116,10 +116,28 @@ func calcWebviewFrame(webviewView: UIView, toolbarView: UIToolbar?) -> CGRect{
 extension ViewController: WKUIDelegate, WKDownloadDelegate {
     // redirect new tabs to main webview
     func webView(_ webView: WKWebView, createWebViewWith configuration: WKWebViewConfiguration, for navigationAction: WKNavigationAction, windowFeatures: WKWindowFeatures) -> WKWebView? {
-        if (navigationAction.targetFrame == nil) {
-            webView.load(navigationAction.request)
+        let popupWebView = WKWebView(frame: .zero, configuration: configuration)
+        popupWebView.uiDelegate = self
+        popupWebView.navigationDelegate = self
+        
+        if let originalUA = webView.customUserAgent {
+            popupWebView.customUserAgent = originalUA
         }
-        return nil
+        
+        let popupVC = UIViewController()
+        popupVC.view = popupWebView
+        
+        popupVC.navigationItem.rightBarButtonItem = UIBarButtonItem(barButtonSystemItem: .close, target: self, action: #selector(closePopup))
+        let nav = UINavigationController(rootViewController: popupVC)
+        
+        self.present(nav, animated: true, completion: nil)
+        
+        return popupWebView
+    }
+
+    func webViewDidClose(_ webView: WKWebView) {
+        webView.removeFromSuperview()
+        dismiss(animated: true, completion: nil)
     }
     // restrict navigation to target host, open external links in 3rd party apps
     func webView(_ webView: WKWebView,
@@ -147,13 +165,15 @@ extension ViewController: WKUIDelegate, WKDownloadDelegate {
 
             if isAllowedOrigin || isAuthOrigin || isGoogleAuth {
                 decisionHandler(.allow)
-                let shouldShowToolbar = isAuthOrigin || isGoogleAuth
-                if shouldShowToolbar && toolbarView.isHidden {
-                    toolbarView.isHidden = false
-                    webView.frame = calcWebviewFrame(webviewView: webviewView, toolbarView: toolbarView)
-                } else if !shouldShowToolbar && !toolbarView.isHidden {
-                    toolbarView.isHidden = true
-                    webView.frame = calcWebviewFrame(webviewView: webviewView, toolbarView: nil)
+                if navigationAction.targetFrame?.isMainFrame == true {
+                    let shouldShowToolbar = isAuthOrigin || isGoogleAuth
+                    if shouldShowToolbar && toolbarView.isHidden {
+                        toolbarView.isHidden = false
+                        webView.frame = calcWebviewFrame(webviewView: webviewView, toolbarView: toolbarView)
+                    } else if !shouldShowToolbar && !toolbarView.isHidden {
+                        toolbarView.isHidden = true
+                        webView.frame = calcWebviewFrame(webviewView: webviewView, toolbarView: nil)
+                    }
                 }
                 return
             }
