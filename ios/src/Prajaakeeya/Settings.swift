@@ -5,7 +5,7 @@ struct Cookie {
     var value: String
 }
 
-let gcmMessageIDKey = "720647216537" // update this with actual ID if using Firebase 
+let gcmMessageIDKey = "gcm.message_id" // Standard FCM payload key for message ID
 
 // URL for first launch
 let rootUrl = URL(string: "https://www.prajaakeeya.org")!

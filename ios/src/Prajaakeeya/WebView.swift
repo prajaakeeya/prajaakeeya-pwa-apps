@@ -164,8 +164,22 @@ extension ViewController: WKUIDelegate, WKDownloadDelegate {
             let isGoogleAuth    = host.contains(".google.") || host.hasSuffix("google.com") || googleHosts.contains(host)
 
             if isAllowedOrigin || isAuthOrigin || isGoogleAuth {
+                // If this is a popup (not the main webView) and it navigates to the main domain,
+                // it likely means the auth flow is complete. Dismiss the popup and refresh the main view.
+                if webView != Prajaakeeya.webView && (host == rootUrl.host || host == "prajaakeeya.org") {
+                    decisionHandler(.cancel)
+                    DispatchQueue.main.async {
+                        self.dismiss(animated: true) {
+                            self.toolbarView.isHidden = true
+                            Prajaakeeya.webView.frame = calcWebviewFrame(webviewView: self.webviewView, toolbarView: nil)
+                            Prajaakeeya.webView.reload()
+                        }
+                    }
+                    return
+                }
+
                 decisionHandler(.allow)
-                if navigationAction.targetFrame?.isMainFrame == true {
+                if navigationAction.targetFrame?.isMainFrame == true && webView == Prajaakeeya.webView {
                     let shouldShowToolbar = isAuthOrigin || isGoogleAuth
                     if shouldShowToolbar && toolbarView.isHidden {
                         toolbarView.isHidden = false
