@@ -260,6 +260,13 @@ extension UIColor {
 
 extension ViewController: WKScriptMessageHandler {
   func userContentController(_ userContentController: WKUserContentController, didReceive message: WKScriptMessage) {
+        // Only pages served from the app's own origin may invoke the native
+        // bridges (push-token hands the FCM token to JS; push-subscribe
+        // changes topic subscriptions). Auth popups and any other loaded
+        // origin are ignored.
+        guard let sourceHost = message.webView?.url?.host?.lowercased(),
+              sourceHost == "prajaakeeya.org" || sourceHost.hasSuffix(".prajaakeeya.org")
+        else { return }
         if message.name == "print" {
             printView(webView: Prajaakeeya.webView)
         }

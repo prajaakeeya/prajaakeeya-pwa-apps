@@ -76,7 +76,7 @@ func returnPermissionResult(isGranted: Bool){
 }
 func returnPermissionState(state: String){
     DispatchQueue.main.async(execute: {
-        Prajaakeeya.webView.evaluateJavaScript("this.dispatchEvent(new CustomEvent('push-permission-state', { detail: '\(state)' }))")
+        Prajaakeeya.webView.evaluateJavaScript("this.dispatchEvent(new CustomEvent('push-permission-state', { detail: \(jsStringLiteral(state)) }))")
     })
 }
 
@@ -134,9 +134,26 @@ func handlePushState() {
 }
 
 func checkViewAndEvaluate(event: String, detail: String) {
+    // Only the app's own CustomEvent names may be dispatched into the page,
+    // and the detail must be a re-serialized JSON value (or a plain string,
+    // JSON-escaped) — never raw string interpolation into JS.
+    let allowedEvents: Set<String> = [
+        "push-notification", "push-notification-click",
+        "push-token", "push-permission-state", "push-permission-request",
+    ]
+    guard allowedEvents.contains(event) else { return }
+    let detailExpression: String
+    if let detailData = detail.data(using: .utf8),
+       let parsed = try? JSONSerialization.jsonObject(with: detailData),
+       let reserialized = try? JSONSerialization.data(withJSONObject: parsed),
+       let reserializedString = String(data: reserialized, encoding: .utf8) {
+        detailExpression = reserializedString
+    } else {
+        detailExpression = jsStringLiteral(detail)
+    }
     if (!Prajaakeeya.webView.isHidden && !Prajaakeeya.webView.isLoading ) {
         DispatchQueue.main.async(execute: {
-            Prajaakeeya.webView.evaluateJavaScript("this.dispatchEvent(new CustomEvent('\(event)', { detail: \(detail) }))")
+            Prajaakeeya.webView.evaluateJavaScript("this.dispatchEvent(new CustomEvent(\(jsStringLiteral(event)), { detail: \(detailExpression) }))")
         })
     }
     else {
@@ -153,8 +170,8 @@ func handleFCMToken(){
                 print("Error fetching FCM registration token: \(error)")
                 checkViewAndEvaluate(event: "push-token", detail: "ERROR GET TOKEN")
             } else if let token = token {
-                print("FCM registration token: \(token)")
-                checkViewAndEvaluate(event: "push-token", detail: "'\(token)'")
+                // Passed as a plain string; checkViewAndEvaluate JSON-escapes it.
+                checkViewAndEvaluate(event: "push-token", detail: token)
             }
         }   
     })

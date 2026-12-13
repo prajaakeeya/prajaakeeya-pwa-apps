@@ -1,5 +1,17 @@
 import UIKit
 
+/// Encode a Swift string as a safe JavaScript string literal (double-quoted,
+/// JSON-escaped) for interpolation into evaluateJavaScript calls. Interpolating
+/// raw URLs/values into single-quoted JS lets a crafted value containing `'`
+/// break out and execute arbitrary script in the logged-in page.
+func jsStringLiteral(_ value: String) -> String {
+    guard let data = try? JSONSerialization.data(withJSONObject: [value]),
+          let encoded = String(data: data, encoding: .utf8), encoded.count >= 2
+    else { return "\"\"" }
+    // Strip the surrounding [ ] JSONSerialization adds around the element.
+    return String(encoded.dropFirst().dropLast())
+}
+
 @available(iOS 13.0, *)
 class SceneDelegate: UIResponder, UIWindowSceneDelegate {
 
@@ -48,7 +60,7 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
 
             if let url = comps?.url {
                 // Handle it inside our web view in a SPA-friendly way.
-                Prajaakeeya.webView.evaluateJavaScript("location.href = '\(url)'")
+                Prajaakeeya.webView.evaluateJavaScript("location.href = \(jsStringLiteral(url.absoluteString))")
             }
         }
     }
@@ -66,7 +78,7 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         }
 
         // Handle it inside our web view in a SPA-friendly way.
-        Prajaakeeya.webView.evaluateJavaScript("location.href = '\(universalLink)'")
+        Prajaakeeya.webView.evaluateJavaScript("location.href = \(jsStringLiteral(universalLink.absoluteString))")
     }
 
     // This function is called if our app is already loaded and the user activates the app via shortcut
@@ -74,7 +86,7 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
                      performActionFor shortcutItem: UIApplicationShortcutItem,
                      completionHandler: @escaping (Bool) -> Void) {
         if let shortcutUrl = URL.init(string: shortcutItem.type) {
-            Prajaakeeya.webView.evaluateJavaScript("location.href = '\(shortcutUrl)'");
+            Prajaakeeya.webView.evaluateJavaScript("location.href = \(jsStringLiteral(shortcutUrl.absoluteString))");
         }
     }
 

@@ -43,12 +43,9 @@ func createWebView(container: UIView, WKSMH: WKScriptMessageHandler, WKND: WKNav
     webView.scrollView.contentInsetAdjustmentBehavior = .never
     webView.allowsBackForwardNavigationGestures = true
     
-    // Check if macCatalyst 16.4+ is available and if so, enable web inspector.
-    // This allows the web app to be inspected using Safari Web Inspector. Supported on iOS 16.4+ and macOS 13.3+
-    if #available(iOS 16.4, macOS 13.3, *) {
-        webView.isInspectable = true
-    }
-    
+    // Web inspector stays DEBUG-only (see the #if DEBUG block below);
+    // production builds must not be inspectable via Safari/Web Inspector.
+
     let deviceModel = UIDevice.current.model
     let osVersion = UIDevice.current.systemVersion
     webView.configuration.applicationNameForUserAgent = ""
@@ -77,7 +74,7 @@ func setCustomCookie(webView: WKWebView) {
         .path: "/",
         .name: platformCookie.name,
         .value: platformCookie.value,
-        .secure: "FALSE",
+        .secure: "TRUE",
         .expires: NSDate(timeIntervalSinceNow: 31556926)
     ])!
 
@@ -161,9 +158,19 @@ extension ViewController: WKUIDelegate, WKDownloadDelegate {
         if let host = requestUrl.host?.lowercased() {
             let isAllowedOrigin = allowedOrigins.contains { host == $0 || host.hasSuffix("." + $0) }
             let isAuthOrigin    = authOrigins.contains { host == $0 || host.hasSuffix("." + $0) }
-            let isGoogleAuth    = host.contains(".google.") || host.hasSuffix("google.com") || googleHosts.contains(host)
+            // Exact-host membership, or a genuine *.google.com subdomain.
+            // (The previous contains(".google.") / hasSuffix("google.com")
+            // also matched lookalikes such as evilgoogle.com and
+            // attacker.google.evil.com, loading them inside the app webview.)
+            let isGoogleAuth    = googleHosts.contains(host) || host.hasSuffix(".google.com")
 
             if isAllowedOrigin || isAuthOrigin || isGoogleAuth {
+                // Trusted hosts load over https only — never send the
+                // session over cleartext inside the webview.
+                if requestUrl.scheme?.lowercased() == "http" {
+                    decisionHandler(.cancel)
+                    return
+                }
                 // If this is a popup (not the main webView) and it navigates to the main domain,
                 // it likely means the auth flow is complete. Dismiss the popup and refresh the main view.
                 if webView != Prajaakeeya.webView && (host == rootUrl.host || host == "prajaakeeya.org") {
@@ -381,7 +388,11 @@ extension ViewController: WKUIDelegate, WKDownloadDelegate {
                 completionHandler: @escaping (URL?) -> Void) {
 
         let documentsPath = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
-        let fileURL = documentsPath.appendingPathComponent(suggestedFilename)
+        // Strip any path components from the server-suggested name, and keep
+        // downloaded files out of iCloud/device backups.
+        let safeFilename = (suggestedFilename as NSString).lastPathComponent
+        let fileURL = documentsPath.appendingPathComponent(safeFilename)
+        try? fileURL.setResourceValue(true, forKey: .isExcludedFromBackupKey)
 
         // Remove existing file if it exists, otherwise it may show an old file/content just by having the same name.
         if FileManager.default.fileExists(atPath: fileURL.path) {

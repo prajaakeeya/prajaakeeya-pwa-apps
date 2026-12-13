@@ -47,7 +47,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         }
 
         // Print full message.
-        print("push userInfo 1:", userInfo)
+        // Deliberately not logging userInfo: push payloads can carry personal data.
         sendPushToWebView(userInfo: userInfo)
       }
 
@@ -63,7 +63,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         }
 
         // Print full message. **
-        print("push userInfo 2:", userInfo)
+        // Deliberately not logging userInfo: push payloads can carry personal data.
         sendPushToWebView(userInfo: userInfo)
 
         completionHandler(UIBackgroundFetchResult.newData)
@@ -76,7 +76,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
 
       // Forward APNs token to Firebase so FCM registration token can be paired correctly.
       func application(_ application: UIApplication, didRegisterForRemoteNotificationsWithDeviceToken deviceToken: Data) {
-        print("APNs token retrieved: \(deviceToken)")
+        // APNs token intentionally not logged.
         // With swizzling disabled you must set the APNs token here.
         Messaging.messaging().apnsToken = deviceToken
       }
@@ -98,7 +98,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         }
 
         // Print full message.
-        print("push userInfo 3:", userInfo)
+        // Deliberately not logging userInfo: push payloads can carry personal data.
         sendPushToWebView(userInfo: userInfo)
 
         // Change this to your preferred presentation option
@@ -117,7 +117,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         // With swizzling disabled you must let Messaging know about the message, for Analytics
         // Messaging.messaging().appDidReceiveMessage(userInfo)
         // Print full message.
-        print("push userInfo 4:", userInfo)
+        // Deliberately not logging userInfo: push payloads can carry personal data.
         sendPushClickToWebView(userInfo: userInfo)
 
         completionHandler()
@@ -128,7 +128,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
     extension AppDelegate : MessagingDelegate {
       // [START refresh_token]
       func messaging(_ messaging: Messaging, didReceiveRegistrationToken fcmToken: String?) {
-        print("Firebase registration token: \(String(describing: fcmToken))")
+        // FCM registration token intentionally not logged.
         
         let dataDict:[String: String] = ["token": fcmToken ?? ""]
         NotificationCenter.default.post(name: Notification.Name("FCMToken"), object: nil, userInfo: dataDict)
